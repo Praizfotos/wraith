@@ -180,7 +180,7 @@ seed's own made-up strkeys, so copy them from here rather than shortening them):
   (seeded function names include `transfer`, `mint`, `deposit`, `swap` and
   `clawback`)
 - `LpShareTransfer` — no read route yet; query it directly:
-  `psql "$DATABASE_URL" -c 'SELECT pool_id, action, shares, ledger FROM "wraith"."LpShareTransfer" ORDER BY ledger;'`
+  `psql "$DATABASE_URL" -c 'SELECT "poolId", action, shares, ledger FROM "wraith"."LpShareTransfer" ORDER BY ledger;'`
 - `ContractTombstone` — `psql "$DATABASE_URL" -c 'SELECT "contractId", "liveUntilLedger", "detectedLedger", "restoredLedger" FROM "wraith"."ContractTombstone";'`
 - `IndexerState` — `curl "http://localhost:3000/status"` (reports ledger 2006,
   the highest seeded ledger)

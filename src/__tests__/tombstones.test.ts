@@ -380,6 +380,24 @@ describe("insertTombstones", () => {
 });
 
 describe("tombstoneExpiredContracts", () => {
+  it("does not tombstone a missing contract whose last known TTL is still ahead", async () => {
+    const missing = fixtureFetcher({
+      [CALIVE]: { state: "not_found", liveUntilLedger: null },
+    });
+    observationFindUnique.mockResolvedValue({
+      network: "testnet",
+      contractId: CALIVE,
+      lastSeenLiveLedger: 900,
+      lastLiveUntilLedger: 5_000,
+    });
+
+    const result = await tombstoneExpiredContracts([CALIVE], CURRENT_LEDGER, missing);
+
+    expect(result.tombstones).toEqual([]);
+    expect(createMany).not.toHaveBeenCalled();
+    expect(recordTombstoneCheck).toHaveBeenCalledWith("testnet", "not_found");
+  });
+
   it("detects expiry and persists exactly the expired contracts", async () => {
     createMany.mockResolvedValue({ count: 1 });
 

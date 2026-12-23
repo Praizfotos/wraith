@@ -417,9 +417,22 @@ export async function tombstoneExpiredContracts(
       where: { network_contractId: { network: net, contractId: entry.contractId } },
     });
     if (seen) {
+      const lastKnownLive = seen.lastLiveUntilLedger ?? seen.lastSeenLiveLedger;
+      // A persistent entry cannot be evicted before its TTL runs out. Missing
+      // while the last known TTL is still ahead means a wrong endpoint or a
+      // network reset, not an expiry, so nothing is written.
+      if (!isExpired(lastKnownLive, currentLedger)) {
+        logger.warn("tombstone.not_found_before_expiry", {
+          network: net,
+          contractId: entry.contractId,
+          lastKnownLiveUntilLedger: lastKnownLive,
+          currentLedger,
+        });
+        continue;
+      }
       tombstones.push({
         contractId: entry.contractId,
-        liveUntilLedger: seen.lastLiveUntilLedger ?? seen.lastSeenLiveLedger,
+        liveUntilLedger: lastKnownLive,
         detectedLedger: currentLedger,
       });
     } else {
